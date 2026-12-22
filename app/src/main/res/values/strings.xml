@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">Кинобаза</string>
+
+    <string name="tab_filters">Фильтры</string>
+    <string name="tab_catalog">Каталог</string>
+    <string name="tab_movie">Фильм</string>
+    <string name="select_movie">Фильм не выбран.\nОткройте фильм тапом в «Фильтрах» или «Каталоге».</string>
+
+    <string name="error_load">Ошибка загрузки: %1$s</string>
+    <string name="empty_catalog">Фильмы не найдены.\nПроверьте подключение к интернету.</string>
+    <string name="empty_filtered">Ничего не найдено по выбранным фильтрам.</string>
+    <string name="watch_trailer">Смотреть трейлер</string>
+    <string name="apply">Показать</string>
+    <string name="year_from">Год от</string>
+    <string name="year_to">Год до</string>
+
+    <string-array name="genre_labels">
+        <item>Все жанры</item>
+        <item>Комедия</item>
+        <item>Боевик</item>
+        <item>Триллер</item>
+        <item>Ужасы</item>
+        <item>Фантастика</item>
+        <item>Детектив</item>
+        <item>Мелодрама</item>
+        <item>Мультфильмы</item>
+    </string-array>
+    <string-array name="genre_values">
+        <item></item>
+        <item>комедия</item>
+        <item>боевик</item>
+        <item>триллер</item>
+        <item>ужасы</item>
+        <item>фантастика</item>
+        <item>детектив</item>
+        <item>мелодрама</item>
+        <item>мультфильмы</item>
+    </string-array>
+    <string-array name="rating_labels">
+        <item>Любой рейтинг</item>
+        <item>От 7 и выше</item>
+        <item>От 8 и выше</item>
+        <item>От 9 и выше</item>
+    </string-array>
+    <string-array name="rating_values">
+        <item></item>
+        <item>7-10</item>
+        <item>8-10</item>
+        <item>9-10</item>
+    </string-array>
+    <string-array name="sort_labels">
+        <item>По рейтингу</item>
+        <item>Сначала новые</item>
+        <item>Сначала старые</item>
+    </string-array>
+    <string-array name="sort_values">
+        <item>rating.kp:-1</item>
+        <item>year:-1</item>
+        <item>year:1</item>
+    </string-array>
+</resources>
