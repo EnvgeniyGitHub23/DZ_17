@@ -32,11 +32,18 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
+            <Button
+                android:id="@+id/moreButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/more_about" />
+
             <TextView
                 android:id="@+id/movieMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:textColor="@color/gray_text"
                 android:textSize="14sp" />
 
@@ -85,13 +92,6 @@
         android:padding="24dp"
         android:text="@string/select_movie"
         android:textColor="@color/gray_text"
-        android:visibility="gone" />
-
-    <ProgressBar
-        android:id="@+id/progress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
         android:visibility="gone" />
 
 </FrameLayout>

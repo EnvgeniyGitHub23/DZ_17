@@ -23,6 +23,9 @@ class DetailFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var movieId = 0L
+    private var expanded = false
+    private var hasTrailer = false
+    private var hideExtras = Runnable {}
 
     fun selectMovie(id: Long) {
         movieId = id
@@ -42,6 +45,14 @@ class DetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         movieId = savedInstanceState?.getLong(STATE_MOVIE_ID) ?: 0L
 
+        binding.moreButton.setOnClickListener {
+            expanded = !expanded
+            animateExtras(expanded)
+            binding.moreButton.setText(
+                if (expanded) R.string.collapse_about else R.string.more_about
+            )
+        }
+
         // фильм еще не выбран - заглушка
         if (movieId == 0L) showPlaceholder() else loadMovie()
     }
@@ -51,10 +62,48 @@ class DetailFragment : Fragment() {
         binding.placeholderText.visibility = View.VISIBLE
     }
 
+    private fun extraViews(): List<View> = listOf(
+        binding.movieMeta, binding.movieRating, binding.movieGenres,
+        binding.movieDescription
+    ) + listOfNotNull(binding.trailerButton.takeIf { hasTrailer })
+
+    // блоки выезжают и проявляются по очереди
+    private fun animateExtras(show: Boolean) {
+        val shift = 40f * resources.displayMetrics.density
+        binding.detailScroll.removeCallbacks(hideExtras)
+        val views = extraViews()
+        if (show) {
+            views.forEach { it.visibility = View.VISIBLE }
+        } else {
+            // прячем место под блоками только после конца анимации
+            hideExtras = Runnable {
+                if (!expanded) views.forEach { it.visibility = View.GONE }
+            }
+            binding.detailScroll.postDelayed(hideExtras, 700)
+        }
+        views.forEachIndexed { i, v ->
+            v.animate()
+                .alpha(if (show) 1f else 0f)
+                .translationY(if (show) 0f else shift)
+                .setStartDelay((i * 60).toLong())
+                .setDuration(300)
+                .start()
+        }
+    }
+
+    private fun resetExtras() {
+        val shift = 40f * resources.displayMetrics.density
+        binding.detailScroll.removeCallbacks(hideExtras)
+        extraViews().forEach {
+            it.alpha = 0f
+            it.translationY = shift
+            it.visibility = View.GONE
+        }
+    }
+
     private fun loadMovie() {
         binding.placeholderText.visibility = View.GONE
         binding.detailScroll.visibility = View.VISIBLE
-        binding.progress.visibility = View.VISIBLE
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -68,13 +117,15 @@ class DetailFragment : Fragment() {
                     getString(R.string.error_load, e.message.orEmpty()),
                     Toast.LENGTH_LONG
                 ).show()
-            } finally {
-                if (_binding != null) binding.progress.visibility = View.GONE
             }
         }
     }
 
     private fun render(movie: Movie) {
+        resetExtras()
+        expanded = false
+        binding.moreButton.setText(R.string.more_about)
+
         binding.movieName.text = movie.displayName
         binding.moviePoster.loadPoster(movie.poster?.previewUrl, crop = false)
 
@@ -107,11 +158,13 @@ class DetailFragment : Fragment() {
         val trailerUrl = movie.videos?.trailers
             ?.firstOrNull { it.site == "YouTube" || it.url != null }
             ?.url
-        if (trailerUrl.isNullOrEmpty()) {
+        hasTrailer = !trailerUrl.isNullOrEmpty()
+        if (!hasTrailer) {
             binding.trailerButton.visibility = View.GONE
             return
         }
-        binding.trailerButton.visibility = View.VISIBLE
+        binding.trailerButton.visibility =
+            if (expanded) View.VISIBLE else View.GONE
         binding.trailerButton.setOnClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
         }
