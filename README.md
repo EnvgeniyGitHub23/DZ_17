@@ -61,6 +61,7 @@
   соединения к CDN картинок, обычная загрузка не завершается)
 - `androidx.core:core-splashscreen` для splash screen
 - `CardView` (material) для карточек списка
+- JUnit 4 — юнит-тесты, Espresso + AndroidX Test (`ext:junit`) — ui-тесты
 
 ## Анимации
 
@@ -72,22 +73,66 @@
   съезжаются и уезжают в стороны (`setCustomAnimations` + xml-анимации в
   `res/anim/`), направление зависит от порядка вкладок; 
 
+## Тесты
+
+В проекте два вида тестов, как разбирали на занятии:
+
+### Юнит-тесты (JUnit)
+
+`app/src/test/java/ru/homework/dz_17/MovieTest.kt` — проверяют модель
+без эмулятора, на JVM:
+
+- Gson корректно парсит ответ API: id, название, год, длительность,
+  рейтинги КП/IMDb, жанры, постер;
+- отсутствующие поля модели остаются `null`;
+- `displayName` берёт `name`, а при пустом/отсутствующем —
+  `alternativeName`, потом `enName`, и пустую строку, если нет ничего.
+
+Запуск: Android Studio (правый клик по классу → Run) или
+`gradlew testDebugUnitTest`.
+
+### UI-тесты (Espresso)
+
+`app/src/androidTest/java/ru/homework/dz_17/MainActivityTest.kt` —
+проверяют интерфейс на устройстве/эмуляторе:
+
+- все три вкладки BottomNavigationView видимы;
+- переключение на «Каталог» показывает сетку (`recycler`);
+- переключение на «Фильтры» показывает кнопку «Показать»;
+- вкладка «Фильм» без выбраного фильма показывает заглушку
+  (`placeholderText` с текстом `select_movie`).
+
+Текст в проверках берётся из строковых ресурсов
+(`withText(R.string.…)`), как на занятии, — тесты не сломаются,
+если поменять формулировки. Нужен запущенный эмулятор или телефон
+и команда `gradlew connectedDebugAndroidTest`.
+
+Дополнительнго: у вкладок два label-view (small и large), и `withText`
+находит оба, поэтому матчеры дополнены `isDisplayed()`.
+
 ## Структура
 
 ```
-app/src/main/java/ru/homework/dz_17/
-├── MainActivity.kt          # три вкладки BottomNavigationView
-├── api/
-│   ├── ApiProvider.kt       # Retrofit + заголовок X-API-KEY
-│   └── KinoApi.kt           # описание эндпоинтов
-├── model/Movie.kt           # модели ответа API
-├── ui/
-│   ├── common/MovieAdapter.kt   # общий адаптер карточек фильмов
-│   ├── filters/FiltersFragment.kt  # экран 1: фильтрованный список
-│   ├── catalog/CatalogFragment.kt  # экран 2: список с картинками
-│   └── detail/DetailFragment.kt    # экран 3: detailed-фрагмент
-└── util/
-    ├── ImageLoader.kt       # загрузка картинок частями + кэш
-    └── ImageLoading.kt      # ImageView.loadPoster(url)
+app/src
+├── main/java/ru/homework/dz_17/
+│   ├── MainActivity.kt          # три вкладки BottomNavigationView
+│   ├── api/
+│   │   ├── ApiProvider.kt       # Retrofit + заголовок X-API-KEY
+│   │   └── KinoApi.kt           # описание эндпоинтов
+│   ├── model/Movie.kt           # модели ответа API
+│   ├── ui/
+│   │   ├── common/MovieAdapter.kt   # общий адаптер карточек фильмов
+│   │   ├── filters/FiltersFragment.kt  # экран 1: фильтрованный список
+│   │   ├── catalog/CatalogFragment.kt  # экран 2: список с картинками
+│   │   └── detail/DetailFragment.kt    # экран 3: detailed-фрагмент
+│   └── util/
+│       ├── ImageLoader.kt       # загрузка картинок частями + кэш
+│       └── ImageLoading.kt      # ImageView.loadPoster(url)
+├── test/java/ru/homework/dz_17/
+│   └── MovieTest.kt             # юнит-тесты модели (JUnit)
+└── androidTest/java/ru/homework/dz_17/
+    └── MainActivityTest.kt      # ui-тесты навигации (Espresso)
 ```
+
+
 
